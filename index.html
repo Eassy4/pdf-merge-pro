@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10203a" />
+    <title>PDF Merge — دمج ملفات PDF والصور</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PDF Merge">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span><strong>PDF</strong> Merge</span>
+      </a>
+      <div class="topbar-actions">
+        <span class="private-note"><span class="lock">⌁</span> ملفاتك تبقى على جهازك</span>
+        <button class="theme-button" id="themeButton" type="button" aria-label="تبديل المظهر">◐</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div class="eyebrow"><span class="spark">✦</span> أداة سريعة وآمنة</div>
+        <h1>اجمع ملفاتك في <span>ملف واحد</span></h1>
+        <p>ادمج ملفات PDF والصور بسهولة، ورتّب صفحاتك كما تريد، ثم حمّل مستندك جاهزاً.</p>
+      </section>
+
+      <section class="workspace-card">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="إضافة ملفات PDF أو الصور">
+          <div class="upload-icon"><span class="cloud">☁</span><span class="plus">+</span></div>
+          <h2>أضف ملفات PDF أو الصور لدمجها في ملف واحد</h2>
+          <p>يمكنك رفع حتى 10 ملفات وترتيبها بالطريقة التي تريدها.</p>
+          <div class="supported"><span>PDF</span><span>JPG</span><span>PNG</span><span>WEBP</span><i>•</i> حتى 10 ملفات</div>
+          <button id="browseButton" class="primary-button" type="button">اختيار الملفات <span>↗</span></button>
+          <input id="fileInput" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" multiple hidden />
+        </div>
+
+        <div id="fileSection" class="file-section is-hidden">
+          <div class="section-head">
+            <div><h2>ملفاتك <span id="fileCount">0</span></h2><p>اسحب الملفات لتغيير ترتيبها</p></div>
+            <button id="addMoreButton" class="outline-button" type="button">+ إضافة ملفات</button>
+          </div>
+          <div id="fileList" class="file-list" aria-live="polite"></div>
+        </div>
+
+        <div class="settings is-hidden" id="settingsPanel">
+          <div class="section-head compact"><div><h2>إعدادات الإخراج</h2><p>خصّص المستند النهائي قبل الدمج</p></div><span class="settings-badge">PDF</span></div>
+          <div class="settings-grid">
+            <label>حجم الصفحة<select id="pageSize"><option value="A4">A4</option><option value="LETTER">Letter</option><option value="ORIGINAL">Original</option></select></label>
+            <label>الاتجاه<select id="orientation"><option value="portrait">عمودي</option><option value="landscape">أفقي</option></select></label>
+            <label>الهامش <span class="range-value" id="marginValue">16 px</span><input id="marginRange" type="range" min="0" max="48" value="16" /></label>
+            <label>اسم الملف<input id="outputName" value="merged-document" maxlength="80" /></label>
+          </div>
+        </div>
+
+        <div class="bottom-bar is-hidden" id="actionBar">
+          <div class="quality-note"><span>✓</span><div><strong>معالجة محلية وآمنة</strong><small>لا يتم رفع ملفاتك إلى أي خادم</small></div></div>
+          <button id="mergeButton" class="merge-button" type="button">دمج وتحميل PDF <span>↓</span></button>
+        </div>
+        <div id="progressWrap" class="progress-wrap is-hidden"><div class="progress-label"><span id="progressText">جارٍ تجهيز الملفات...</span><strong id="progressPercent">0%</strong></div><div class="progress-track"><div id="progressBar"></div></div></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </section>
+      <p class="footer-note"><span>◈</span> مجاني بالكامل · يعمل داخل متصفحك · لا يحتاج إلى حساب</p>
+    </main>
+    <div id="previewModal" class="is-hidden" role="dialog" aria-modal="true" aria-label="معاينة الملف" style="position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgba(11,24,43,.58)"><div style="position:relative;width:min(720px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px"><button id="closePreview" type="button" aria-label="إغلاق" style="position:absolute;left:16px;top:13px;border:0;border-radius:50%;width:30px;height:30px;font-size:20px;cursor:pointer">×</button><h2 id="previewTitle">معاينة الملف</h2><div id="previewBody" style="text-align:center;background:#f1f4f8;border-radius:11px;min-height:160px;padding:14px"></div></div></div>
+    <style>
+      .file-item{grid-template-columns:28px 42px minmax(0,1fr) auto auto auto}
+      @media (max-width:700px){.file-item{grid-template-columns:20px 38px minmax(0,1fr) auto auto}.file-pages{display:none}.preview-button{padding:0 7px}}
+      @media (max-width:430px){.file-item{grid-template-columns:20px 34px minmax(0,1fr) auto}.file-icon{width:34px;height:34px;font-size:9px}.preview-button{font-size:10px}.remove-button{width:26px;height:26px}}
+    </style>
+    <style>
+      :root{--navy:#f1f1ef;--blue:#c7c7c3;--cyan:#9f9f9b;--ink:#ededeb;--muted:#989896;--line:#363634;--surface:#242422;--soft:#1b1b1a;--shadow:0 28px 80px rgba(0,0,0,.42)}
+      html{background:#111110}body{background:#111110;color:#ededeb;overflow-x:hidden}
+      body:before,body:after{content:"";position:fixed;z-index:-2;pointer-events:none;border-radius:50%;filter:blur(80px);opacity:.18;animation:ambientFloat 22s ease-in-out infinite alternate}
+      body:before{width:480px;height:340px;top:-150px;right:-80px;background:#858581}body:after{width:520px;height:360px;bottom:-170px;left:-120px;background:#5f5f5c;animation-delay:-9s}
+      @keyframes ambientFloat{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(30px,18px,0) scale(1.08)}}
+      .ambient{opacity:.08!important;background:#777!important;filter:blur(70px)!important;animation:ambientFloat 28s ease-in-out infinite alternate!important}.ambient-two{animation-delay:-12s!important}
+      .topbar{background:rgba(22,22,21,.78);border-color:#2e2e2c;box-shadow:0 1px 0 rgba(255,255,255,.025);position:relative;z-index:2}
+      .brand,.hero h1,.dropzone h2,.section-head h2,.settings label,.quality-note strong{color:#ededeb}.brand-mark{background:#d8d8d4;box-shadow:0 8px 24px rgba(0,0,0,.28)}.brand-mark span{background:#222!important}.brand-mark span:nth-child(2){background:#8f8f8b!important}.brand-mark span:nth-child(3){background:#444!important}.private-note,.hero p,.section-head p,.file-meta,.quality-note small,.footer-note{color:#8f8f8b}.theme-button{color:#b9b9b5}
+      .shell{animation:pageFade .75s ease both}@keyframes pageFade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+      .eyebrow{color:#b8b8b3}.spark{color:#a7a7a2}.hero h1 span{color:#c8c8c3}
+      .workspace-card{background:rgba(31,31,30,.92);border-color:#353533;box-shadow:var(--shadow);backdrop-filter:blur(18px)}.dropzone{background:#252523;border-color:#555552;transition:background .35s ease,border-color .35s ease,transform .35s ease,box-shadow .35s ease}.dropzone:hover{background:#2a2a28;border-color:#777773;box-shadow:0 16px 34px rgba(0,0,0,.2);transform:translateY(-2px)}.dropzone.dragover{background:#30302d;border-color:#a8a8a2;box-shadow:0 0 0 5px rgba(185,185,178,.08)}.upload-icon{background:#333330;color:#d1d1cc}.plus{background:#a8a8a2;color:#1d1d1c;border-color:#252523}.supported span,.file-pages,.settings-badge{color:#b9b9b3;background:#30302d}.supported{color:#858581}
+      .primary-button,.merge-button{background:#d4d4cf;color:#1c1c1b;box-shadow:0 10px 26px rgba(0,0,0,.3)}.primary-button:hover,.merge-button:hover{background:#eeeeea;filter:none}.outline-button{background:#2b2b29;border-color:#4a4a47;color:#d1d1cc}.outline-button:hover{background:#373734}
+      .file-item{background:#282826;border-color:#3b3b38;transition:transform .25s ease,background .25s ease,border-color .25s ease,opacity .25s ease}.file-item:hover{background:#30302d;border-color:#555551;transform:translateY(-2px)}.file-icon.pdf{color:#d4d4cf;background:#3b3b38}.file-icon.image{color:#bdbdb8;background:#363633}.drag-handle{color:#777772}.remove-button{background:#373734;color:#c4c4be}.remove-button:hover{background:#4a4a46;color:#fff}.preview-button{background:#353532!important;color:#d0d0cb!important;border-color:#4c4c48!important}.preview-button:hover{background:#454541!important}
+      .settings,.bottom-bar{border-color:#363634}.settings select,.settings input:not([type=range]){background:#292927;border-color:#454542;color:#ededeb}.settings select:focus,.settings input:focus{border-color:#8e8e88}.settings input[type=range]{accent-color:#bdbdb8}.quality-note>span{background:#3a3a37;color:#d6d6d1}.progress-track{background:#343431}.progress-track div{background:#bdbdb8;box-shadow:0 0 14px rgba(205,205,198,.35);animation:progressGlow 1.5s ease-in-out infinite alternate}@keyframes progressGlow{from{opacity:.7}to{opacity:1}}
+      .status.success{color:#c8c8c2}.status.error{color:#c3a4a0}.footer-note span{color:#b7b7b1}
+      #previewModal{background:rgba(0,0,0,.74)!important;backdrop-filter:blur(8px)}#previewModal>div{background:#242422!important;border:1px solid #3c3c39;box-shadow:0 30px 100px rgba(0,0,0,.55)}#previewTitle{color:#ededeb}#previewBody{background:#191918!important}.modal-close{background:#363633!important;color:#cfcfca!important}.modal-close:hover{background:#4a4a46!important}#finalPreviewControls input{background:#2b2b29!important;border-color:#4c4c48!important;color:#ededeb!important}#finalPreviewControls button{background:#393936!important;border-color:#50504b!important;color:#ededeb!important}#finalPreviewControls button:nth-of-type(5){background:#d4d4cf!important;color:#1c1c1b!important}
+      @media(max-width:700px){.topbar{background:rgba(22,22,21,.9)}.workspace-card{border-radius:18px}.dropzone{padding-top:38px}.bottom-bar{background:#20201f}.file-item:hover{transform:none}}
+      @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+    </style>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
